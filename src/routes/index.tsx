@@ -8,7 +8,7 @@ import fotoPatricia from "@/assets/depoimento-patricia.png.asset.json";
 import { FASES, SINTOMAS, type Fase, type SintomaId } from "@/lib/menopausa";
 import { montarRelatorio } from "@/lib/relatorio";
 import { porSemana, type Registro } from "@/lib/padroes";
-import { BlocoRelatorio } from "@/components/bloco-relatorio";
+import { BLOCOS, type Bloco } from "@/lib/conteudo";
 import { GraficoEvolucao } from "@/components/grafico-evolucao";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -348,10 +348,9 @@ function registrosExemplo(): Registro[] {
 }
 
 function Demo() {
-  const secoes = montarRelatorio({
-    fase_menopausa: "perimenopausa",
-    sintomas_predominantes: ["calorao", "insonia"],
-  }).slice(0, 2);
+  const trechos = (["calorao", "insonia"] as const)
+    .map((id) => BLOCOS.find((b) => b.id === `sintoma-${id.replace("_", "-")}`))
+    .filter((b): b is Bloco => !!b);
   const dados = porSemana(registrosExemplo()).slice(-4);
 
   return (
@@ -370,16 +369,28 @@ function Demo() {
             <p className="mt-1 text-sm text-muted-foreground">
               Sintomas: calorões e insônia
             </p>
-            <div className="relative mt-5 max-h-[34rem] space-y-6 overflow-hidden">
-              {secoes.map((secao) => (
-                <div key={secao.id} className="space-y-4">
-                  <h4 className="text-lg font-semibold">{secao.titulo}</h4>
-                  {secao.blocos.slice(0, 2).map((bloco) => (
-                    <BlocoRelatorio key={bloco.id} bloco={bloco} />
-                  ))}
+            <div className="mt-5 space-y-4">
+              {trechos.map((bloco) => (
+                <div key={bloco.id} className="rounded-2xl bg-muted/60 p-4 sm:p-5">
+                  <h4 className="font-medium">{bloco.titulo}</h4>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {bloco.porFase?.perimenopausa}
+                  </p>
+                  {bloco.lista && (
+                    <>
+                      <p className="mt-3 text-sm font-medium">O que ajuda</p>
+                      <ul className="mt-1.5 space-y-1 text-sm leading-relaxed text-muted-foreground">
+                        {bloco.lista.slice(0, 3).map((item) => (
+                          <li key={item} className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               ))}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-card to-transparent" />
             </div>
           </CardContent>
         </Card>
@@ -429,13 +440,13 @@ function PreviaBloqueada({ fase, sintoma }: { fase: Fase; sintoma: SintomaId }) 
       <div>
         <h3 className="font-medium">{principal.titulo}</h3>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          {principal.paragrafos[0]}
+          {principal.porFase?.[fase] ?? principal.paragrafos[0]}
         </p>
       </div>
 
       <div className="relative">
         <div aria-hidden className="pointer-events-none select-none space-y-3 blur-[5px]">
-          {principal.paragrafos.slice(1, 3).map((p, i) => (
+          {principal.paragrafos.filter((p) => p !== (principal.porFase?.[fase] ?? principal.paragrafos[0])).slice(0, 2).map((p, i) => (
             <p key={i} className="text-sm leading-relaxed text-muted-foreground">
               {p}
             </p>
