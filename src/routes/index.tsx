@@ -6,7 +6,10 @@ import fotoCarla from "@/assets/depoimento-carla.png.asset.json";
 import fotoLuciana from "@/assets/depoimento-luciana.png.asset.json";
 import fotoPatricia from "@/assets/depoimento-patricia.png.asset.json";
 import { FASES, SINTOMAS, type Fase, type SintomaId } from "@/lib/menopausa";
-import { previaTeaser } from "@/lib/relatorio";
+import { montarRelatorio } from "@/lib/relatorio";
+import { porSemana, type Registro } from "@/lib/padroes";
+import { BlocoRelatorio } from "@/components/bloco-relatorio";
+import { GraficoEvolucao } from "@/components/grafico-evolucao";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -18,7 +21,7 @@ const PRECO = "R$ 27";
 
 // Monta a URL de checkout com UTM diferente por local do botão, para separar no relatório
 // da Kiwify (e em qualquer analytics futuro) qual CTA está gerando o clique.
-function checkoutUrl(utmContent: "hero" | "pricing" | "teaser") {
+function checkoutUrl(utmContent: "hero" | "pricing" | "teaser" | "demo") {
   const params = new URLSearchParams({
     utm_source: "site",
     utm_medium: "cta",
@@ -151,6 +154,8 @@ function Landing() {
           </div>
         </section>
 
+        <Demo />
+
         <section className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="text-center text-3xl font-semibold">Quem já testou</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -211,7 +216,7 @@ function Landing() {
             {[
               "Relatório personalizado por fase e sintomas",
               "Diário de calorão, sono, humor e energia",
-              "Registro sem limite — histórico completo visível dos últimos 6 meses no app",
+              "Registro diário ilimitado, com gráfico da sua evolução nos últimos 6 meses",
               "Acesso vitalício, sem renovação",
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
@@ -251,8 +256,6 @@ function Landing() {
 function Teaser() {
   const [fase, setFase] = useState<Fase | null>(null);
   const [sintoma, setSintoma] = useState<SintomaId | null>(null);
-
-  const blocos = fase && sintoma ? previaTeaser(fase, sintoma) : [];
 
   return (
     <section id="teaser" className="mx-auto max-w-3xl px-5 py-16">
@@ -305,32 +308,158 @@ function Teaser() {
             </div>
           </div>
 
-          {blocos.length > 0 && (
-            <div className="space-y-4 rounded-2xl bg-muted/60 p-5">
-              {blocos.map((b) => (
-                <div key={b.id}>
-                  <h3 className="font-medium">{b.titulo}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    {b.paragrafos[0]}
-                  </p>
-                </div>
-              ))}
-              <div className="flex items-start gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
-                <Lock className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  O relatório completo continua com o restante da sua fase, cada sintoma marcado e
-                  as recomendações práticas — além do diário de acompanhamento.
-                </span>
-              </div>
-              <Button asChild size="lg" className="h-12 w-full rounded-2xl">
-                <a href={checkoutUrl("teaser")} onClick={() => trackInitiateCheckout("teaser")}>
-                  Liberar meu relatório completo
-                </a>
-              </Button>
-            </div>
-          )}
+          {fase && sintoma && <PreviaBloqueada fase={fase} sintoma={sintoma} />}
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+function SeloExemplo() {
+  return (
+    <span className="absolute right-4 top-4 z-10 rounded-full border border-border bg-background/90 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
+      Exemplo ilustrativo
+    </span>
+  );
+}
+
+// 4 semanas de exemplo com melhora gradual (calorões caindo, sono/humor/energia subindo).
+function registrosExemplo(): Registro[] {
+  const hoje = new Date();
+  const lista: Registro[] = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(hoje);
+    d.setDate(hoje.getDate() - i);
+    const progresso = (27 - i) / 27; // 0 → 1
+    const ruido = ((i * 7) % 3) - 1; // -1, 0, 1 determinístico
+    const clamp = (n: number) => Math.max(1, Math.min(5, Math.round(n)));
+    const intensidade = clamp(4.2 - progresso * 2.6 + ruido * 0.4);
+    lista.push({
+      id: String(i),
+      data: d.toISOString().slice(0, 10),
+      calorao: !(progresso > 0.7 && i % 2 === 0),
+      intensidade_calorao: intensidade,
+      sono: clamp(1.8 + progresso * 2.4 + ruido * 0.3),
+      humor: clamp(2.2 + progresso * 2 - ruido * 0.3),
+      energia: clamp(2 + progresso * 2.2 + ruido * 0.2),
+    });
+  }
+  return lista;
+}
+
+function Demo() {
+  const secoes = montarRelatorio({
+    fase_menopausa: "perimenopausa",
+    sintomas_predominantes: ["calorao", "insonia"],
+  }).slice(0, 2);
+  const dados = porSemana(registrosExemplo()).slice(-4);
+
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-16">
+      <h2 className="text-3xl font-semibold">Veja como é por dentro</h2>
+      <p className="mt-2 text-muted-foreground">
+        O relatório e o diário de verdade, preenchidos com dados de exemplo.
+      </p>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Card className="relative rounded-3xl border-border/60 sombra-card">
+          <SeloExemplo />
+          <CardContent className="p-5 sm:p-7">
+            <p className="text-sm text-muted-foreground">Relatório personalizado</p>
+            <h3 className="mt-1 pr-28 text-2xl font-semibold">Perimenopausa</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Sintomas: calorões e insônia
+            </p>
+            <div className="relative mt-5 max-h-[34rem] space-y-6 overflow-hidden">
+              {secoes.map((secao) => (
+                <div key={secao.id} className="space-y-4">
+                  <h4 className="text-lg font-semibold">{secao.titulo}</h4>
+                  {secao.blocos.slice(0, 2).map((bloco) => (
+                    <BlocoRelatorio key={bloco.id} bloco={bloco} />
+                  ))}
+                </div>
+              ))}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-card to-transparent" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="relative h-fit rounded-3xl border-border/60 sombra-card">
+          <SeloExemplo />
+          <CardContent className="p-5 sm:p-7">
+            <p className="text-sm text-muted-foreground">Diário de sintomas</p>
+            <h3 className="mt-1 pr-28 text-2xl font-semibold">Sua evolução</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Últimas 4 semanas</p>
+            <GraficoEvolucao dados={dados} />
+            <p className="mt-4 rounded-2xl bg-muted/60 p-4 text-sm text-muted-foreground">
+              Seus calorões deram uma trégua e seu sono vem melhorando nas últimas semanas.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-8 text-center">
+        <Button asChild size="lg" className="h-13 w-full rounded-2xl px-8 text-base sm:w-auto">
+          <a href={checkoutUrl("demo")} onClick={() => trackInitiateCheckout("demo")}>
+            Quero meu guia — {PRECO} <ArrowRight className="size-4" />
+          </a>
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function PreviaBloqueada({ fase, sintoma }: { fase: Fase; sintoma: SintomaId }) {
+  const blocos = montarRelatorio({
+    fase_menopausa: fase,
+    sintomas_predominantes: [sintoma],
+  })
+    .flatMap((s) => s.blocos)
+    .filter((b) => !b.sempre);
+  // Primeiro bloco do sintoma escolhido (ou da fase, se não houver).
+  const principal =
+    blocos.find((b) => b.tags.includes(`sintoma_${sintoma}`)) ??
+    blocos.find((b) => b.tags.includes(`fase_${fase}`)) ??
+    blocos[0];
+  if (!principal) return null;
+  const resto = blocos.filter((b) => b.id !== principal.id).slice(0, 2);
+
+  return (
+    <div className="space-y-4 rounded-2xl bg-muted/60 p-5">
+      <div>
+        <h3 className="font-medium">{principal.titulo}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          {principal.paragrafos[0]}
+        </p>
+      </div>
+
+      <div className="relative">
+        <div aria-hidden className="pointer-events-none select-none space-y-3 blur-[5px]">
+          {principal.paragrafos.slice(1, 3).map((p, i) => (
+            <p key={i} className="text-sm leading-relaxed text-muted-foreground">
+              {p}
+            </p>
+          ))}
+          {resto.map((b) => (
+            <div key={b.id}>
+              <h3 className="font-medium">{b.titulo}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {b.paragrafos[0]}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-2 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-background sombra-card">
+            <Lock className="size-5 text-primary" />
+          </span>
+          <Button asChild size="lg" className="h-auto min-h-12 w-full whitespace-normal rounded-2xl py-3 sm:w-auto">
+            <a href={checkoutUrl("teaser")} onClick={() => trackInitiateCheckout("teaser")}>
+              Desbloquear relatório completo — {PRECO}
+            </a>
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

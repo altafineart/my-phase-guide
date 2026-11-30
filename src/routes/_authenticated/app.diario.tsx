@@ -2,27 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, Check } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { inicioJanelaVisivel, isoData, MESES_HISTORICO_VISIVEL } from "@/lib/menopausa";
+import { GraficoEvolucao } from "@/components/grafico-evolucao";
 import { porSemana, type Registro } from "@/lib/padroes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/app/diario")({
   head: () => ({
@@ -162,55 +150,7 @@ function Diario() {
               Ainda não há registros suficientes. Comece registrando o dia de hoje.
             </p>
           ) : (
-            <Tabs defaultValue="bem-estar" className="mt-4">
-              <TabsList className="rounded-full">
-                <TabsTrigger value="bem-estar" className="rounded-full">
-                  Sono, humor e energia
-                </TabsTrigger>
-                <TabsTrigger value="calorao" className="rounded-full">
-                  Calorões
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="bem-estar" className="mt-4 h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={dados}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="semana" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
-                    <YAxis domain={[0, 5]} tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: 16,
-                        border: "1px solid var(--border)",
-                        background: "var(--card)",
-                      }}
-                    />
-                    <Legend />
-                    <Line type="monotone" dataKey="sono" name="Sono" stroke="var(--chart-2)" strokeWidth={2} dot={false} />
-                    <Line type="monotone" dataKey="humor" name="Humor" stroke="var(--chart-1)" strokeWidth={2} dot={false} />
-                    <Line type="monotone" dataKey="energia" name="Energia" stroke="var(--chart-3)" strokeWidth={2} dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </TabsContent>
-
-              <TabsContent value="calorao" className="mt-4 h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dados}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="semana" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
-                    <YAxis domain={[0, 5]} tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: 16,
-                        border: "1px solid var(--border)",
-                        background: "var(--card)",
-                      }}
-                    />
-                    <Bar dataKey="calorao" name="Calorão (média)" fill="var(--chart-1)" radius={8} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </TabsContent>
-            </Tabs>
+            <GraficoEvolucao dados={dados} />
           )}
         </CardContent>
       </Card>
