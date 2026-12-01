@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { usePerfil } from "@/hooks/use-perfil";
+import { sugerirFase } from "@/lib/sugestao-fase";
 import { supabase } from "@/integrations/supabase/client";
 import { FASES, SINTOMAS, type Fase, type SintomaId } from "@/lib/menopausa";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/comecar")({
+  validateSearch: (search: Record<string, unknown>): { editar?: boolean } =>
+    search["editar"] ? { editar: true } : {},
   head: () => ({
     meta: [
       { title: "Vamos começar — Guia de Menopausa" },
@@ -36,6 +40,33 @@ function Comecar() {
   const [fase, setFase] = useState<Fase | null>(null);
   const [ultima, setUltima] = useState("");
   const [sintomas, setSintomas] = useState<SintomaId[]>([]);
+  const [faseEscolhida, setFaseEscolhida] = useState(false);
+  const { editar } = Route.useSearch();
+  const { data: perfil } = usePerfil();
+  const preenchido = useRef(false);
+
+  useEffect(() => {
+    if (!editar || !perfil || preenchido.current) return;
+    preenchido.current = true;
+    setIdade(perfil.idade ? String(perfil.idade) : "");
+    setUltima(perfil.ultima_menstruacao ?? "");
+    if (perfil.fase_menopausa) {
+      setFase(perfil.fase_menopausa as Fase);
+      setFaseEscolhida(true);
+    }
+    const s = perfil.sintomas_predominantes;
+    if (Array.isArray(s)) setSintomas(s.filter((x): x is SintomaId => typeof x === "string") as SintomaId[]);
+  }, [editar, perfil]);
+
+  const sugestao = useMemo(
+    () => sugerirFase(idade ? Number(idade) : null, ultima || null),
+    [idade, ultima],
+  );
+
+  const irParaFase = () => {
+    if (!faseEscolhida && sugestao) setFase(sugestao);
+    setPasso(1);
+  };
 
   const salvar = useMutation({
     mutationFn: async () => {
@@ -54,7 +85,8 @@ function Comecar() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["perfil"] });
-      navigate({ to: "/app" });
+      if (editar) navigate({ to: "/app/relatorio", search: { atualizado: true } });
+      else navigate({ to: "/app" });
     },
   });
 
@@ -115,7 +147,7 @@ function Comecar() {
                   size="lg"
                   className="h-12 w-full rounded-2xl"
                   disabled={!idade}
-                  onClick={() => setPasso(1)}
+                  onClick={irParaFase}
                 >
                   Continuar <ArrowRight className="size-4" />
                 </Button>
@@ -127,7 +159,9 @@ function Comecar() {
                 <div>
                   <h1 className="text-2xl font-semibold">Em que fase você está?</h1>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Escolha a opção que mais se parece com o seu momento.
+                    {sugestao
+                      ? "Se não combinar, é só trocar."
+                      : "Escolha a opção que mais se parece com o seu momento."}
                   </p>
                 </div>
                 <div className="space-y-3">
@@ -135,7 +169,10 @@ function Comecar() {
                     <button
                       key={f.valor}
                       type="button"
-                      onClick={() => setFase(f.valor)}
+                      onClick={() => {
+                        setFase(f.valor);
+                        setFaseEscolhida(true);
+                      }}
                       className={cn(
                         "w-full rounded-2xl border p-4 text-left transition-colors",
                         fase === f.valor
@@ -143,6 +180,11 @@ function Comecar() {
                           : "border-border bg-card hover:bg-muted",
                       )}
                     >
+                      {sugestao === f.valor && (
+                        <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-sage/20 px-2.5 py-0.5 text-xs font-medium text-sage-foreground">
+                          <Sparkles className="size-3" /> Sugestão com base nas suas respostas
+                        </span>
+                      )}
                       <p className="font-medium">{f.rotulo}</p>
                       <p className="text-sm text-muted-foreground">{f.descricao}</p>
                     </button>
@@ -212,7 +254,7 @@ function Comecar() {
                     disabled={sintomas.length === 0 || salvar.isPending}
                     onClick={() => salvar.mutate()}
                   >
-                    {salvar.isPending ? "Montando..." : "Ver meu relatório"}
+                    {salvar.isPending ? "Montando..." : editar ? "Salvar e atualizar relatório" : "Ver meu relatório"}
                   </Button>
                 </div>
               </>

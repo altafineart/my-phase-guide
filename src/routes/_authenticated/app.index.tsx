@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Sparkles, NotebookPen } from "lucide-react";
+import { ArrowRight, Sparkles, NotebookPen, PencilLine } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePerfil } from "@/hooks/use-perfil";
 import { rotuloFase, rotuloSintoma, inicioJanelaVisivel, isoData } from "@/lib/menopausa";
@@ -72,7 +72,16 @@ function Painel() {
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-5 py-8">
       <section className="rounded-3xl superficie-quente p-6 sombra-suave">
-        <p className="text-sm text-accent-foreground/80">Seu momento</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-accent-foreground/80">Seu momento</p>
+          <Link
+            to="/comecar"
+            search={{ editar: true }}
+            className="inline-flex items-center gap-1 text-sm font-medium text-accent-foreground underline-offset-4 hover:underline"
+          >
+            <PencilLine className="size-4" /> Editar minhas respostas
+          </Link>
+        </div>
         <h1 className="mt-1 text-2xl font-semibold text-accent-foreground">
           {rotuloFase(perfil?.fase_menopausa)}
           {perfil?.idade ? `, ${perfil.idade} anos` : ""}

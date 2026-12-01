@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Fase suggestion rules live in src/lib/sugestao-fase.ts with tests in src/test (run with bun test); keep UI using that helper so rules stay in one place.
+- Editing onboarding answers reuses /comecar?editar=1 and only upserts profiles; diary data is never touched. 'atualizado em' reads profiles.updated_at.
