@@ -187,8 +187,8 @@ export const BLOCOS: Bloco[] = [
     ],
     lista: [
       "Técnicas de relaxamento e respiração consciente antes de dormir.",
-      "Infusões relaxantes como valeriana ou camomila.",
-      "Magnésio, que também ajuda humor e ossos.",
+      "Infusões relaxantes como valeriana (com orientação profissional) ou camomila.",
+      "Magnésio, com orientação profissional — também ajuda humor e ossos.",
       "Rotina regular de exercício, mas não perto da hora de dormir.",
       "Reduzir cafeína e álcool, principalmente no fim da tarde.",
     ],
@@ -236,8 +236,8 @@ export const BLOCOS: Bloco[] = [
     lista: [
       "Exercícios de resistência: musculação leve, faixas elásticas.",
       "Ioga e pilates, de baixo impacto, para postura e flexibilidade.",
-      "Ômega-3 para reduzir inflamação.",
-      "Conversar com sua médica sobre cálcio, magnésio e vitamina D.",
+      "Ômega-3 para reduzir inflamação, com orientação profissional.",
+      "Cálcio, magnésio e vitamina D, com orientação profissional.",
     ],
     porFase: {
       perimenopausa:
@@ -347,14 +347,14 @@ export const BLOCOS: Bloco[] = [
     tags: [],
     sempre: true,
     paragrafos: [
-      "Existem opções que vão de remédios naturais a tratamentos médicos. A fitoterapia é uma das alternativas mais usadas: trevo vermelho, cimicífuga e dong quai contêm fitoestrógenos que podem reduzir ondas de calor.",
+      "Existem opções que vão de remédios naturais a tratamentos médicos. A fitoterapia é uma das alternativas mais usadas: trevo vermelho, cimicífuga e dong quai contêm fitoestrógenos que podem reduzir ondas de calor — sempre com orientação profissional.",
       "Quando os sintomas são intensos e afetam muito a qualidade de vida, a terapia de reposição hormonal (TRH) pode ser considerada — sempre prescrita por médica após avaliação individual de riscos e benefícios.",
     ],
     lista: [
-      "Suplementos de magnésio e ômega-3 para humor, fadiga e ossos.",
-      "Infusões relaxantes como valeriana e camomila para o sono.",
+      "Suplementos de magnésio e ômega-3 para humor, fadiga e ossos, com orientação profissional.",
+      "Infusões relaxantes como valeriana (com orientação profissional) e camomila para o sono.",
       "Hidratantes vaginais para aliviar o ressecamento.",
-      "Cálcio e vitamina D para fortalecer os ossos.",
+      "Suplementos de cálcio e vitamina D para fortalecer os ossos, com orientação profissional.",
       "Acupuntura e reflexologia, úteis para algumas mulheres.",
     ],
   },

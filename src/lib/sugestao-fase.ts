@@ -1,7 +1,7 @@
 import type { Fase } from "@/lib/menopausa";
 
 /** Meses completos entre a DUM (AAAA-MM-DD) e hoje. */
-function mesesDesde(dum: string, hoje: Date): number | null {
+export function mesesDesde(dum: string, hoje: Date): number | null {
   const [a, m, d] = dum.split("-").map(Number);
   if (!a || !m || !d) return null;
   let meses = (hoje.getFullYear() - a) * 12 + (hoje.getMonth() + 1 - m);

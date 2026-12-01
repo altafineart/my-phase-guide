@@ -1,15 +1,17 @@
 import { BLOCOS, SECOES, type Bloco, type SecaoId } from "./conteudo";
 import { escapeHtml } from "./exportar";
+import { montarResumo } from "./resumo";
 import { rotuloFase, type Fase } from "./menopausa";
 
 export type PerfilRelatorio = {
   idade?: number | null;
   fase_menopausa?: string | null;
+  ultima_menstruacao?: string | null;
   sintomas_predominantes?: unknown;
 };
 
 export type SecaoRelatorio = {
-  id: SecaoId;
+  id: SecaoId | "entender";
   titulo: string;
   blocos: Bloco[];
 };
@@ -18,6 +20,15 @@ export function sintomasDoPerfil(perfil: PerfilRelatorio): string[] {
   const s = perfil.sintomas_predominantes;
   return Array.isArray(s) ? (s.filter((x) => typeof x === "string") as string[]) : [];
 }
+
+/** Blocos introdutórios, mostrados no fim do relatório. */
+const GENERICOS = [
+  "boas-vindas",
+  "intro-o-que-e-menopausa",
+  "estagios-menopausa",
+  "alteracoes-hormonais",
+  "fatores-que-influenciam",
+];
 
 /** Monta o relatório individual a partir de blocos ativados por fase + sintomas. */
 export function montarRelatorio(perfil: PerfilRelatorio): SecaoRelatorio[] {
@@ -32,10 +43,16 @@ export function montarRelatorio(perfil: PerfilRelatorio): SecaoRelatorio[] {
     return nuance ? { ...b, paragrafos: [...b.paragrafos, nuance] } : b;
   });
 
-  return SECOES.map((secao) => ({
+  const especificos = ativos.filter((b) => !GENERICOS.includes(b.id));
+  const genericos = GENERICOS.flatMap((id) => ativos.filter((b) => b.id === id));
+
+  const secoes: SecaoRelatorio[] = SECOES.map((secao) => ({
     ...secao,
-    blocos: ativos.filter((b) => b.secao === secao.id),
-  })).filter((s) => s.blocos.length > 0);
+    titulo: secao.id === "acontecendo" ? "Onde você está agora" : secao.titulo,
+    blocos: especificos.filter((b) => b.secao === secao.id),
+  }));
+  secoes.push({ id: "entender", titulo: "Para entender melhor a menopausa", blocos: genericos });
+  return secoes.filter((s) => s.blocos.length > 0);
 }
 
 /** Prévia curta usada no teaser público da landing. */
@@ -57,6 +74,15 @@ export function relatorioParaHtml(
     <h1>Seu guia personalizado</h1>
     <p>${escapeHtml(rotuloFase(perfil.fase_menopausa))}${perfil.idade ? `, ${perfil.idade} anos` : ""} · gerado em ${hoje}</p>
   </div>`);
+
+  const resumo = montarResumo(perfil);
+  const li = (itens: string[]) => `<ul>${itens.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`;
+  partes.push(`<h2>Seu resumo</h2><p>${escapeHtml(resumo.frase)}</p>`);
+  for (const s of resumo.porSintoma) {
+    partes.push(`<div class="bloco"><h3>${escapeHtml(s.titulo)}</h3><p>${escapeHtml(s.texto)}</p>${li(s.dicas)}</div>`);
+  }
+  partes.push(`<div class="bloco"><h3>Por onde começar esta semana</h3>${li(resumo.acoes)}</div>`);
+  partes.push(`<div class="destaque"><strong>Procure atendimento médico se:</strong>${li(resumo.alertas)}</div>`);
 
   if (padroes.length > 0) {
     partes.push(
