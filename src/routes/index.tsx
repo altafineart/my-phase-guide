@@ -92,6 +92,8 @@ function Landing() {
             <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">
               A menopausa explicada <em className="not-italic text-primary">para o seu corpo</em> —
               não para todo mundo.
+              <br /><br />
+              Um app no seu celular: você responde 10 perguntas e recebe um relatório da sua fase + um diário para acompanhar os sintomas. Sem baixar nada.
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
               Calorão que não passa, noite maldormida, humor que muda sem aviso — e um médico que
