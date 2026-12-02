@@ -5,7 +5,8 @@ import { ArrowRight, Sparkles, NotebookPen, PencilLine } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePerfil } from "@/hooks/use-perfil";
 import { rotuloFase, rotuloSintoma, inicioJanelaVisivel, isoData } from "@/lib/menopausa";
-import { montarRelatorio, sintomasDoPerfil } from "@/lib/relatorio";
+import { sintomasDoPerfil } from "@/lib/relatorio";
+import { montarResumo } from "@/lib/resumo";
 import { padroesRecentes, type Registro } from "@/lib/padroes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,8 +64,7 @@ function Painel() {
   }
 
   const sintomas = perfil ? sintomasDoPerfil(perfil) : [];
-  const secoes = perfil ? montarRelatorio(perfil) : [];
-  const primeiro = secoes[0]?.blocos[0];
+  const resumo = perfil ? montarResumo(perfil) : null;
   const padroes = padroesRecentes(registros ?? []);
   const hoje = isoData(new Date());
   const registroDeHoje = registros?.find((r) => r.data === hoje);
@@ -115,10 +115,13 @@ function Painel() {
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
             Do seu relatório
           </p>
-          <h2 className="mt-2 text-lg font-semibold">{primeiro?.titulo}</h2>
-          <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-muted-foreground">
-            {primeiro?.paragrafos[0]}
-          </p>
+          <h2 className="mt-2 text-lg font-semibold">Seu resumo</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{resumo?.frase}</p>
+          {resumo?.porSintoma[0] && (
+            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+              {resumo.porSintoma[0].texto}
+            </p>
+          )}
           <Button asChild variant="ghost" className="mt-3 rounded-full px-0 text-primary">
             <Link to="/app/relatorio">
               Ler relatório completo <ArrowRight className="size-4" />

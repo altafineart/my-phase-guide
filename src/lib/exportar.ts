@@ -27,6 +27,13 @@ const ESTILO = `
   table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 10pt; }
   th, td { border: 1px solid #e3d5cb; padding: 6px 8px; text-align: left; }
   th { background: #f6ece4; }
+  .consulta { font-size: 10pt; line-height: 1.45; }
+  .consulta h1 { font-size: 20pt; }
+  .consulta h2 { font-size: 12pt; margin: 14px 0 6px; }
+  .consulta table { margin: 6px 0 10px; }
+  .consulta .sup { color: #a0705c; letter-spacing: .12em; text-transform: uppercase; font-size: 8pt; margin: 0 0 4px; }
+  .legenda { font-size: 8.5pt; color: #8a7a72; margin: 2px 0 6px; }
+  .consulta .rodape { margin-top: 14px; }
   .rodape { margin-top: 26px; padding-top: 12px; border-top: 1px solid #e3d5cb; font-size: 9pt; color: #8a7a72; }
 `;
 

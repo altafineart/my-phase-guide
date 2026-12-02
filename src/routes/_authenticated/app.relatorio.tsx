@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Download, PencilLine } from "lucide-react";
+import { CheckCircle2, Download, FileText, PencilLine } from "lucide-react";
+import { montarResumo } from "@/lib/resumo";
+import { resumoConsultaHtml } from "@/lib/resumo-consulta";
+import { ResumoRelatorio } from "@/components/resumo-relatorio";
 import { supabase } from "@/integrations/supabase/client";
 import { usePerfil } from "@/hooks/use-perfil";
 import { montarRelatorio, relatorioParaHtml } from "@/lib/relatorio";
@@ -90,8 +93,19 @@ function Relatorio() {
             atualizado em {new Date(perfil.updated_at).toLocaleDateString("pt-BR")}
           </p>
         )}
+        <div className="mt-4 flex flex-wrap gap-2">
         <Button
-          className="mt-4 rounded-2xl"
+          variant="outline"
+          className="rounded-2xl"
+          onClick={() =>
+            perfil &&
+            exportarPDF("Resumo para a consulta", resumoConsultaHtml(perfil, registros ?? []))
+          }
+        >
+          <FileText className="size-4" /> Resumo para a consulta
+        </Button>
+        <Button
+          className="rounded-2xl"
           onClick={() =>
             perfil &&
             exportarPDF(
@@ -102,7 +116,10 @@ function Relatorio() {
         >
           <Download className="size-4" /> Exportar guia em PDF
         </Button>
+        </div>
       </header>
+
+      {perfil && <ResumoRelatorio resumo={montarResumo(perfil)} />}
 
       {padroes.length > 0 && (
         <Card className="rounded-3xl border-sage/40 sombra-card">

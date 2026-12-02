@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 - Fase suggestion rules live in src/lib/sugestao-fase.ts with tests in src/test (run with bun test); keep UI using that helper so rules stay in one place.
 - Editing onboarding answers reuses /comecar?editar=1 and only upserts profiles; diary data is never touched. 'atualizado em' reads profiles.updated_at.
+- Report summary, weekly actions, medical alerts and consultation questions live in src/lib/resumo.ts (tested); generic intro blocks are listed in GENERICOS in relatorio.ts and rendered last.
