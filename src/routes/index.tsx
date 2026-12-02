@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Check, HeartHandshake, LineChart, Sparkles, Lock, ShieldCheck, Quote } from "lucide-react";
+import { ArrowRight, Check, HeartHandshake, LineChart, Sparkles, Lock, ShieldCheck, Quote, CreditCard, Smartphone, NotebookPen } from "lucide-react";
 import heroImg from "@/assets/hero-menopausa.jpg";
 import fotoCarla from "@/assets/depoimento-carla.png.asset.json";
 import fotoLuciana from "@/assets/depoimento-luciana.png.asset.json";
@@ -92,19 +92,22 @@ function Landing() {
             <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">
               A menopausa explicada <em className="not-italic text-primary">para o seu corpo</em> —
               não para todo mundo.
-              <br /><br />
-              Um app no seu celular: você responde 10 perguntas e recebe um relatório da sua fase + um diário para acompanhar os sintomas. Sem baixar nada.
             </h1>
+            <p className="mt-4 text-lg font-medium leading-relaxed text-foreground/85">
+              Um app no celular: você informa idade e última menstruação, o app sugere sua fase,
+              você marca os sintomas e recebe um relatório personalizado + diário de evolução.
+              1 minuto, sem baixar nada.
+            </p>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
               Calorão que não passa, noite maldormida, humor que muda sem aviso — e um médico que
-              só diz "é a idade mesmo". Você responde algumas perguntas sobre a sua fase e os seus
+              só diz "é a idade mesmo". Você responde 3 passos rápidos sobre a sua fase e os seus
               sintomas, e a partir daí montamos um relatório individual — e um diário para
               acompanhar como você está de verdade, semana a semana.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-13 rounded-2xl px-7 text-base">
                 <a href={checkoutUrl("hero")} onClick={() => trackInitiateCheckout("hero")}>
-                  Quero meu guia <ArrowRight className="size-4" />
+                  Quero meu relatório — {PRECO} <ArrowRight className="size-4" />
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-13 rounded-2xl px-7 text-base">
@@ -122,6 +125,27 @@ function Landing() {
               className="h-full w-full object-cover"
             />
           </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 pb-16">
+          <h2 className="text-3xl font-semibold">Como funciona</h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { icone: CreditCard, texto: `Pague ${PRECO} uma vez; o acesso chega no seu e-mail na hora.` },
+              { icone: Smartphone, texto: "No celular, confirme sua fase e marque os sintomas." },
+              { icone: NotebookPen, texto: "Receba o relatório e use o diário de 1 min/dia; atualize as respostas quando quiser." },
+            ].map(({ icone: Icone, texto }, i) => (
+              <li key={i} className="flex gap-4 rounded-3xl border border-border/60 bg-card p-5 sombra-card">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground">
+                  <Icone className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-primary">Passo {i + 1}</p>
+                  <p className="mt-1 leading-relaxed">{texto}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <Teaser />
