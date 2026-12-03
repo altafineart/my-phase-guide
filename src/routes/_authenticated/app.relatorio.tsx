@@ -12,6 +12,8 @@ import { rotuloFase, inicioJanelaVisivel, isoData } from "@/lib/menopausa";
 import { padroesRecentes, type Registro } from "@/lib/padroes";
 import { Button } from "@/components/ui/button";
 import { BlocoRelatorio } from "@/components/bloco-relatorio";
+import { BlocoGuia } from "@/components/bloco-guia";
+import { GUIAS } from "@/lib/guias";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -140,7 +142,11 @@ function Relatorio() {
         <section key={secao.id} className="space-y-4">
           <h2 className="text-xl font-semibold">{secao.titulo}</h2>
           {secao.blocos.map((bloco) => (
-            <BlocoRelatorio key={bloco.id} bloco={bloco} />
+            GUIAS[bloco.id] ? (
+              <BlocoGuia key={bloco.id} bloco={bloco} guia={GUIAS[bloco.id]!} perguntasExtras={perfil?.perguntas_extras ?? []} />
+            ) : (
+              <BlocoRelatorio key={bloco.id} bloco={bloco} />
+            )
           ))}
         </section>
       ))}

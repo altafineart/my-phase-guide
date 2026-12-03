@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      agenda_exames: {
+        Row: {
+          exame: string
+          id: string
+          ultima_data: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          exame: string
+          id?: string
+          ultima_data: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          exame?: string
+          id?: string
+          ultima_data?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      checklist_marcacoes: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          item: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data?: string
+          id?: string
+          item: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          item?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       entitlements: {
         Row: {
           ativo: boolean
@@ -23,6 +73,7 @@ export type Database = {
           produto: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -41,6 +92,34 @@ export type Database = {
         }
         Relationships: []
       }
+      meus_numeros: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          tipo: string
+          user_id: string
+          valor: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data?: string
+          id?: string
+          tipo: string
+          user_id?: string
+          valor: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          tipo?: string
+          user_id?: string
+          valor?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -49,10 +128,12 @@ export type Database = {
           id: string
           idade: number | null
           onboarding_completo: boolean
-          sintomas_predominantes: Json
+          perguntas_extras: string[]
+          sintomas_predominantes: NonNullable<Json>
           ultima_menstruacao: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -60,7 +141,8 @@ export type Database = {
           id: string
           idade?: number | null
           onboarding_completo?: boolean
-          sintomas_predominantes?: Json
+          perguntas_extras?: string[]
+          sintomas_predominantes?: NonNullable<Json>
           ultima_menstruacao?: string | null
           updated_at?: string
         }
@@ -71,7 +153,8 @@ export type Database = {
           id?: string
           idade?: number | null
           onboarding_completo?: boolean
-          sintomas_predominantes?: Json
+          perguntas_extras?: string[]
+          sintomas_predominantes?: NonNullable<Json>
           ultima_menstruacao?: string | null
           updated_at?: string
         }
@@ -90,6 +173,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           calorao?: boolean
           created_at?: string
