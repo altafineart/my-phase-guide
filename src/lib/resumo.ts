@@ -7,6 +7,7 @@ export type PerfilResumo = {
   fase_menopausa?: string | null;
   ultima_menstruacao?: string | null;
   sintomas_predominantes?: unknown;
+  perguntas_extras?: unknown;
 };
 
 export type ResumoSintoma = { sintoma: string; titulo: string; texto: string; dicas: string[] };

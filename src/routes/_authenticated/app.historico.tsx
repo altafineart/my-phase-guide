@@ -25,6 +25,7 @@ import { escapeHtml, exportarPDF } from "@/lib/exportar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HistoricoChecklist } from "@/components/guia-ferramentas";
 
 export const Route = createFileRoute("/_authenticated/app/historico")({
   head: () => ({
@@ -245,6 +246,7 @@ function Historico() {
         A visualização mostra os últimos {MESES_HISTORICO_VISIVEL} meses. Registros mais antigos
         continuam salvos com segurança na sua conta.
       </p>
+    <HistoricoChecklist />
     </main>
   );
 }

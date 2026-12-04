@@ -38,6 +38,7 @@ export function resumoConsultaHtml(perfil: PerfilResumo, registros: Registro[], 
   inicio.setDate(inicio.getDate() - 27);
   const recentes = registros.filter((r) => r.data >= isoData(inicio));
   const sintomas = sintomasDe(perfil);
+  const extras = Array.isArray(perfil.perguntas_extras) ? perfil.perguntas_extras.filter((x): x is string => typeof x === "string") : [];
   const dum = perfil.ultima_menstruacao
     ? new Date(`${perfil.ultima_menstruacao}T12:00:00`).toLocaleDateString("pt-BR")
     : "Não informada";
@@ -61,7 +62,7 @@ export function resumoConsultaHtml(perfil: PerfilResumo, registros: Registro[], 
   <h2>Diário — últimas 4 semanas</h2>
   ${diario}
   <h2>Perguntas para a consulta</h2>
-  <ol>${li(perguntasConsulta(perfil.fase_menopausa, sintomas))}</ol>
+  <ol>${li([...perguntasConsulta(perfil.fase_menopausa, sintomas), ...extras.filter((e) => !perguntasConsulta(perfil.fase_menopausa, sintomas).includes(e))])}</ol>
   <p class="rodape">Registro pessoal. Não é diagnóstico.</p>
   </div>`;
 }

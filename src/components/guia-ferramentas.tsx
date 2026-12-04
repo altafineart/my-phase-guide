@@ -1,3 +1,6 @@
+import { examesPendentes, ITENS_CHECKLIST } from "@/lib/guias";
+import { Link } from "@tanstack/react-router";
+import { CalendarClock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Pause, Play, Plus, RotateCcw } from "lucide-react";
@@ -299,4 +302,51 @@ export function AvisoTreino({ aviso }: { aviso: string }) {
   return <p className="flex gap-2 rounded-2xl bg-amber-50 p-3 text-xs text-amber-900"><AlertTriangle className="size-4 shrink-0" /> {aviso}</p>;
 }
 
-export { inicioSemana };
+
+/* ---------- Lembrete de exames (painel) ---------- */
+
+export function LembreteExames() {
+  const { data: agenda = [] } = useAgendaExames();
+  const pend = examesPendentes(agenda, isoData(new Date()));
+  if (pend.length === 0) return null;
+  return (
+    <div className="rounded-3xl border border-primary/30 bg-card p-5 sombra-card">
+      <p className="flex items-center gap-2 font-medium"><CalendarClock className="size-4 text-primary" /> Lembrete de exames</p>
+      <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+        {pend.map((p) => (
+          <li key={p.exame}>• {p.nome}: {p.vencido ? `atrasado desde ${dataBr(p.proxima)}` : `até ${dataBr(p.proxima)}`}</li>
+        ))}
+      </ul>
+      <Link to="/app/relatorio" className="mt-2 inline-block text-sm font-medium text-primary">Atualizar agenda de exames</Link>
+    </div>
+  );
+}
+
+/* ---------- Checklist no Histórico ---------- */
+export function HistoricoChecklist() {
+  const { data: marcas = [] } = useMarcacoes();
+  if (marcas.length === 0) return null;
+  const semanas = [...new Set(marcas.map((m) => inicioSemana(m.data)))].sort().reverse().slice(0, 8);
+  const itens = ITENS_CHECKLIST.filter((i) => marcas.some((m) => m.item === i.id));
+  return (
+    <section className="space-y-3">
+      <h2 className="text-xl font-semibold">Faça esta semana — seu histórico</h2>
+      <div className="overflow-x-auto rounded-3xl border border-border/60 bg-card sombra-card">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-muted/50"><tr><th className="p-3">Semana de</th>{itens.map((i) => <th key={i.id} className="p-3 font-medium">{i.texto}</th>)}</tr></thead>
+          <tbody>
+            {semanas.map((s) => (
+              <tr key={s} className="border-t border-border/60">
+                <td className="p-3 whitespace-nowrap">{dataBr(s)}</td>
+                {itens.map((i) => {
+                  const n = marcas.filter((m) => m.item === i.id && inicioSemana(m.data) === s).length;
+                  return <td key={i.id} className={`p-3 ${n >= i.metaSemana ? "font-medium text-primary" : "text-muted-foreground"}`}>{n}/{i.metaSemana}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

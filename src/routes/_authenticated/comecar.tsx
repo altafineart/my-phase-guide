@@ -1,3 +1,4 @@
+import { faseDoQuiz, lerQuiz } from "@/lib/quiz";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -44,6 +45,18 @@ function Comecar() {
   const { editar } = Route.useSearch();
   const { data: perfil } = usePerfil();
   const preenchido = useRef(false);
+
+  // Primeira vez: preenche com as respostas do quiz da landing, se houver.
+  useEffect(() => {
+    if (editar || preenchido.current) return;
+    const q = lerQuiz();
+    if (!q) return;
+    preenchido.current = true;
+    setIdade(String(q.idade));
+    setFase(faseDoQuiz(q.idade, q.menstruacao));
+    setFaseEscolhida(true);
+    setSintomas(q.sintomas);
+  }, [editar]);
 
   useEffect(() => {
     if (!editar || !perfil || preenchido.current) return;

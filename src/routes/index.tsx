@@ -1,11 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Check, HeartHandshake, LineChart, Sparkles, Lock, ShieldCheck, Quote, CreditCard, Smartphone, NotebookPen } from "lucide-react";
+import { ArrowRight, Check, HeartHandshake, LineChart, Sparkles, Lock, ShieldCheck, CreditCard, Smartphone, NotebookPen } from "lucide-react";
 import heroImg from "@/assets/hero-menopausa.jpg";
-import fotoCarla from "@/assets/depoimento-carla.png.asset.json";
-import fotoLuciana from "@/assets/depoimento-luciana.png.asset.json";
-import fotoPatricia from "@/assets/depoimento-patricia.png.asset.json";
-import { FASES, SINTOMAS, type Fase, type SintomaId } from "@/lib/menopausa";
+import { SINTOMAS, type Fase, type SintomaId } from "@/lib/menopausa";
 import { montarRelatorio } from "@/lib/relatorio";
 import { porSemana, type Registro } from "@/lib/padroes";
 import { BLOCOS, type Bloco } from "@/lib/conteudo";
@@ -13,6 +10,8 @@ import { GraficoEvolucao } from "@/components/grafico-evolucao";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { alternarSintoma, faseDoQuiz, montarCheckout, salvarQuiz, MAX_SINTOMAS_QUIZ, type Menstruacao } from "@/lib/quiz";
+import { rotuloFase } from "@/lib/menopausa";
 
 // Link real do checkout do produto "Guia de Menopausa" na Kiwify (R$27, pagamento único).
 const CHECKOUT_KIWIFY = "https://pay.kiwify.com.br/lBGhZU5";
@@ -21,14 +20,19 @@ const PRECO = "R$ 27";
 
 // Monta a URL de checkout com UTM diferente por local do botão, para separar no relatório
 // da Kiwify (e em qualquer analytics futuro) qual CTA está gerando o clique.
-function checkoutUrl(utmContent: "hero" | "pricing" | "teaser" | "demo") {
-  const params = new URLSearchParams({
-    utm_source: "site",
-    utm_medium: "cta",
-    utm_campaign: "landing_page",
-    utm_content: utmContent,
-  });
-  return `${CHECKOUT_KIWIFY}?${params.toString()}`;
+type LocalCta = "hero" | "pricing" | "teaser" | "demo";
+function checkoutUrl(utmContent: LocalCta, busca = "") {
+  return montarCheckout(
+    CHECKOUT_KIWIFY,
+    { utm_source: "site", utm_medium: "cta", utm_campaign: "landing_page", utm_content: utmContent },
+    busca,
+  );
+}
+
+// No clique, refaz o link com os utm_* e fbclid da URL atual (não disponíveis no servidor).
+function irParaCheckout(e: { currentTarget: HTMLAnchorElement }, utmContent: LocalCta) {
+  e.currentTarget.href = checkoutUrl(utmContent, window.location.search);
+  trackInitiateCheckout(utmContent);
 }
 
 // Dispara o evento do Meta Pixel no clique do botão de compra, antes do redirect pra Kiwify.
@@ -87,7 +91,7 @@ function Landing() {
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 md:grid-cols-2">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-sm text-secondary-foreground">
-              <Sparkles className="size-4" /> Pagamento único de {PRECO} — acesso vitalício ⏰ Oferta válida por 7 dias
+              <Sparkles className="size-4" /> Pagamento único de {PRECO} — acesso vitalício
             </p>
             <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">
               A menopausa explicada <em className="not-italic text-primary">para o seu corpo</em> —
@@ -106,7 +110,7 @@ function Landing() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-13 rounded-2xl px-7 text-base">
-                <a href={checkoutUrl("hero")} onClick={() => trackInitiateCheckout("hero")}>
+                <a href={checkoutUrl("hero")} onClick={(e) => irParaCheckout(e, "hero")}>
                   Quero meu relatório — {PRECO} <ArrowRight className="size-4" />
                 </a>
               </Button>
@@ -148,7 +152,7 @@ function Landing() {
           </ol>
         </section>
 
-        <Teaser />
+        <Quiz />
 
         <section className="superficie-suave py-16">
           <div className="mx-auto max-w-6xl px-5">
@@ -182,50 +186,6 @@ function Landing() {
 
         <Demo />
 
-        <section className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="text-center text-3xl font-semibold">Quem já testou</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                texto:
-                  "Eu já tinha lido de tudo na internet, mas parecia que nada se aplicava exatamente ao que eu sentia. O relatório do Guia fez toda a diferença porque explicou o que estava acontecendo com o meu corpo e com os sintomas que eu realmente tinha na perimenopausa. Pela primeira vez me senti ouvida e não apenas mais uma estatística.",
-                nome: "Carla M., 48 anos",
-                foto: fotoCarla.url,
-              },
-              {
-                texto:
-                  "Acompanhar o diário de sintomas leva menos de um minuto e mudou minha rotina. Ver o gráfico de evolução me ajudou a entender o padrão dos meus calorões e da insônia — inclusive para levar dados concretos na minha consulta médica. Valeu cada centavo.",
-                nome: "Luciana T., 52 anos",
-                foto: fotoLuciana.url,
-              },
-              {
-                texto:
-                  "O que mais me atraiu foi não ter mensalidade. Paguei uma vez só e tenho um material completo que se adapta às minhas fases. O texto é direto, sem enrolação e me deu um direcionamento claro quando a ansiedade e o sono ruim começaram a afetar meu dia a dia.",
-                nome: "Patricia S., 55 anos",
-                foto: fotoPatricia.url,
-              },
-            ].map((depoimento) => (
-              <Card key={depoimento.nome} className="rounded-3xl border-border/60 sombra-card">
-                <CardContent className="p-7">
-                  <Quote className="size-6 text-primary" />
-                  <p className="mt-4 leading-relaxed text-muted-foreground">"{depoimento.texto}"</p>
-                  <div className="mt-5 flex items-center gap-3">
-                    <img
-                      src={depoimento.foto}
-                      alt={`Foto de ${depoimento.nome}`}
-                      loading="lazy"
-                      width={96}
-                      height={96}
-                      className="size-12 shrink-0 rounded-full object-cover"
-                    />
-                    <p className="text-sm font-medium">{depoimento.nome}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-
-          </div>
-        </section>
 
         <section className="mx-auto max-w-3xl px-5 py-20 text-center">
           <h2 className="text-3xl font-semibold">Um pagamento. Para sempre seu.</h2>
@@ -236,7 +196,6 @@ function Landing() {
 
           <p className="mt-7 text-5xl font-semibold tracking-tight">{PRECO}</p>
           <p className="mt-1 text-sm text-muted-foreground">à vista, pagamento único</p>
-          <p className="mt-1 text-sm font-medium text-destructive">⏰ Oferta válida por 7 dias</p>
 
           <ul className="mx-auto mt-7 grid max-w-md gap-3 text-left">
             {[
@@ -253,7 +212,7 @@ function Landing() {
           </ul>
 
           <Button asChild size="lg" className="mt-9 h-13 rounded-2xl px-8 text-base">
-            <a href={checkoutUrl("pricing")} onClick={() => trackInitiateCheckout("pricing")}>
+            <a href={checkoutUrl("pricing")} onClick={(e) => irParaCheckout(e, "pricing")}>
               Comprar acesso vitalício <ArrowRight className="size-4" />
             </a>
           </Button>
@@ -279,65 +238,139 @@ function Landing() {
   );
 }
 
-function Teaser() {
-  const [fase, setFase] = useState<Fase | null>(null);
-  const [sintoma, setSintoma] = useState<SintomaId | null>(null);
+const MENSTRUACAO: { valor: Menstruacao; rotulo: string }[] = [
+  { valor: "regular", rotulo: "Regular" },
+  { valor: "irregular", rotulo: "Irregular" },
+  { valor: "parou", rotulo: "Parou há mais de 12 meses" },
+];
+
+function Opcao({ ativo, onClick, children, disabled }: { ativo: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={ativo}
+      className={cn(
+        "rounded-full border px-4 py-2 text-sm transition-colors disabled:opacity-40",
+        ativo ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Quiz() {
+  const [idade, setIdade] = useState("");
+  const [menstruacao, setMenstruacao] = useState<Menstruacao | null>(null);
+  const [sintomas, setSintomas] = useState<SintomaId[]>([]);
+  const [pronto, setPronto] = useState(false);
+  const idadeNum = Number(idade);
+  const idadeOk = Number.isInteger(idadeNum) && idadeNum >= 30 && idadeNum <= 90;
+  const completo = idadeOk && menstruacao && sintomas.length > 0;
+
+  const terminar = () => {
+    if (!completo) return;
+    salvarQuiz({ idade: idadeNum, menstruacao, sintomas });
+    setPronto(true);
+  };
 
   return (
     <section id="teaser" className="mx-auto max-w-3xl px-5 py-16">
-      <h2 className="text-3xl font-semibold">Veja um pedacinho, de graça</h2>
-      <p className="mt-2 text-muted-foreground">
-        Duas perguntas rápidas e você já lê um trecho do relatório que seria seu.
-      </p>
+      <h2 className="text-3xl font-semibold">Descubra sua fase — quiz grátis</h2>
+      <p className="mt-2 text-muted-foreground">3 perguntas rápidas e você vê sua fase e o que explica seus sintomas.</p>
 
       <Card className="mt-7 rounded-3xl border-border/60 sombra-card">
         <CardContent className="space-y-6 p-6 sm:p-7">
           <div>
-            <p className="text-sm font-medium">1. Em que fase você está?</p>
+            <label htmlFor="quiz-idade" className="text-sm font-medium">1. Quantos anos você tem?</label>
+            <input
+              id="quiz-idade" type="number" inputMode="numeric" min={30} max={90} value={idade}
+              onChange={(e) => { setIdade(e.target.value); setPronto(false); }}
+              placeholder="ex.: 48"
+              className="mt-3 block w-32 rounded-2xl border border-input bg-background px-4 py-2 text-base"
+            />
+          </div>
+          <div>
+            <p className="text-sm font-medium">2. Como está sua menstruação?</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {FASES.map((f) => (
-                <button
-                  key={f.valor}
-                  type="button"
-                  onClick={() => setFase(f.valor)}
-                  className={cn(
-                    "rounded-full border px-4 py-2 text-sm transition-colors",
-                    fase === f.valor
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border hover:bg-muted",
-                  )}
-                >
-                  {f.rotulo}
-                </button>
+              {MENSTRUACAO.map((m) => (
+                <Opcao key={m.valor} ativo={menstruacao === m.valor} onClick={() => { setMenstruacao(m.valor); setPronto(false); }}>{m.rotulo}</Opcao>
               ))}
             </div>
           </div>
-
           <div>
-            <p className="text-sm font-medium">2. O que mais te incomoda hoje?</p>
+            <p className="text-sm font-medium">3. O que mais te incomoda? <span className="font-normal text-muted-foreground">(até {MAX_SINTOMAS_QUIZ})</span></p>
             <div className="mt-3 flex flex-wrap gap-2">
               {SINTOMAS.map((s) => (
-                <button
+                <Opcao
                   key={s.valor}
-                  type="button"
-                  onClick={() => setSintoma(s.valor)}
-                  className={cn(
-                    "rounded-full border px-4 py-2 text-sm transition-colors",
-                    sintoma === s.valor
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border hover:bg-muted",
-                  )}
+                  ativo={sintomas.includes(s.valor)}
+                  disabled={!sintomas.includes(s.valor) && sintomas.length >= MAX_SINTOMAS_QUIZ}
+                  onClick={() => { setSintomas((a) => alternarSintoma(a, s.valor)); setPronto(false); }}
                 >
                   {s.rotulo}
-                </button>
+                </Opcao>
               ))}
             </div>
           </div>
 
-          {fase && sintoma && <PreviaBloqueada fase={fase} sintoma={sintoma} />}
+          {!pronto && (
+            <Button size="lg" className="w-full rounded-2xl sm:w-auto" disabled={!completo} onClick={terminar}>
+              Ver meu resultado <ArrowRight className="size-4" />
+            </Button>
+          )}
+
+          {pronto && menstruacao && <ResultadoQuiz fase={faseDoQuiz(idadeNum, menstruacao)} sintomas={sintomas} idade={idadeNum} />}
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+function ResultadoQuiz({ fase, sintomas, idade }: { fase: Fase; sintomas: SintomaId[]; idade: number }) {
+  const secoes = montarRelatorio({ fase_menopausa: fase, sintomas_predominantes: sintomas, idade });
+  const blocosSintoma = sintomas
+    .map((s) => BLOCOS.find((b) => b.tags.includes(`sintoma_${s}`)))
+    .filter((b): b is Bloco => !!b);
+  const paragrafo = blocosSintoma[0]?.porFase?.[fase] ?? blocosSintoma[0]?.paragrafos[0] ?? "";
+
+  return (
+    <div className="space-y-4 rounded-2xl bg-muted/60 p-5">
+      <div>
+        <p className="text-sm text-muted-foreground">Sua fase sugerida</p>
+        <h3 className="text-2xl font-semibold">{rotuloFase(fase)}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{paragrafo}</p>
+      </div>
+
+      <div className="relative max-h-[28rem] overflow-hidden rounded-2xl">
+        <div aria-hidden className="pointer-events-none select-none space-y-4 blur-[5px]">
+          {secoes.slice(0, 3).map((s) => (
+            <div key={s.id}>
+              <h3 className="font-semibold">{s.titulo}</h3>
+              {s.blocos.slice(0, 2).map((b) => (
+                <div key={b.id} className="mt-2">
+                  <p className="font-medium">{b.titulo}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{b.paragrafos[0]}</p>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-2 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-background sombra-card">
+            <Lock className="size-5 text-primary" />
+          </span>
+          <p className="text-sm font-medium">Seu relatório completo está pronto</p>
+          <Button asChild size="lg" className="h-auto min-h-12 w-full whitespace-normal rounded-2xl py-3 sm:w-auto">
+            <a href={checkoutUrl("teaser")} onClick={(e) => irParaCheckout(e, "teaser")}>
+              Desbloquear meu relatório — {PRECO}
+            </a>
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -437,66 +470,11 @@ function Demo() {
 
       <div className="mt-8 text-center">
         <Button asChild size="lg" className="h-13 w-full rounded-2xl px-8 text-base sm:w-auto">
-          <a href={checkoutUrl("demo")} onClick={() => trackInitiateCheckout("demo")}>
+          <a href={checkoutUrl("demo")} onClick={(e) => irParaCheckout(e, "demo")}>
             Quero meu guia — {PRECO} <ArrowRight className="size-4" />
           </a>
         </Button>
       </div>
     </section>
-  );
-}
-
-function PreviaBloqueada({ fase, sintoma }: { fase: Fase; sintoma: SintomaId }) {
-  const blocos = montarRelatorio({
-    fase_menopausa: fase,
-    sintomas_predominantes: [sintoma],
-  })
-    .flatMap((s) => s.blocos)
-    .filter((b) => !b.sempre);
-  // Primeiro bloco do sintoma escolhido (ou da fase, se não houver).
-  const principal =
-    blocos.find((b) => b.tags.includes(`sintoma_${sintoma}`)) ??
-    blocos.find((b) => b.tags.includes(`fase_${fase}`)) ??
-    blocos[0];
-  if (!principal) return null;
-  const resto = blocos.filter((b) => b.id !== principal.id).slice(0, 2);
-
-  return (
-    <div className="space-y-4 rounded-2xl bg-muted/60 p-5">
-      <div>
-        <h3 className="font-medium">{principal.titulo}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          {principal.porFase?.[fase] ?? principal.paragrafos[0]}
-        </p>
-      </div>
-
-      <div className="relative">
-        <div aria-hidden className="pointer-events-none select-none space-y-3 blur-[5px]">
-          {principal.paragrafos.filter((p) => p !== (principal.porFase?.[fase] ?? principal.paragrafos[0])).slice(0, 2).map((p, i) => (
-            <p key={i} className="text-sm leading-relaxed text-muted-foreground">
-              {p}
-            </p>
-          ))}
-          {resto.map((b) => (
-            <div key={b.id}>
-              <h3 className="font-medium">{b.titulo}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {b.paragrafos[0]}
-              </p>
-            </div>
-          ))}
-        </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-2 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-background sombra-card">
-            <Lock className="size-5 text-primary" />
-          </span>
-          <Button asChild size="lg" className="h-auto min-h-12 w-full whitespace-normal rounded-2xl py-3 sm:w-auto">
-            <a href={checkoutUrl("teaser")} onClick={() => trackInitiateCheckout("teaser")}>
-              Desbloquear relatório completo — {PRECO}
-            </a>
-          </Button>
-        </div>
-      </div>
-    </div>
   );
 }

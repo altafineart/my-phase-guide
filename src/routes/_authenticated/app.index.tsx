@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LembreteExames } from "@/components/guia-ferramentas";
 
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
@@ -94,6 +95,8 @@ function Painel() {
           ))}
         </div>
       </section>
+
+      <LembreteExames />
 
       {padroes.length > 0 && (
         <Card className="rounded-3xl border-sage/40 bg-card sombra-card">
