@@ -8,6 +8,13 @@
       "when": 1796306831775,
       "tag": "0000_ferramentas_relatorio",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796486472568,
+      "tag": "0001_agenda_condicoes_exames",
+      "breakpoints": true
     }
   ]
 }

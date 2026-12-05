@@ -70,7 +70,7 @@ export function BlocoGuia({ bloco, guia, perguntasExtras }: { bloco: Bloco; guia
           <ul className="space-y-1 text-sm text-muted-foreground">{guia.medico.map((m) => <li key={m}>• {m}</li>)}</ul>
         </div>
 
-        <details className="text-sm">
+        {guia.ferramenta !== "tabela" && <details className="text-sm">
           <summary className="cursor-pointer font-medium text-primary">Ler o texto completo</summary>
           <div className="mt-3 space-y-3">
             {bloco.paragrafos.map((p, i) => <p key={i} className="leading-relaxed text-muted-foreground">{p}</p>)}
@@ -78,7 +78,7 @@ export function BlocoGuia({ bloco, guia, perguntasExtras }: { bloco: Bloco; guia
               <ul className="space-y-1.5 text-muted-foreground">{bloco.lista.map((i) => <li key={i} className="flex gap-2"><span className="text-primary">•</span>{i}</li>)}</ul>
             )}
           </div>
-        </details>
+        </details>}
       </CardContent>
     </Card>
   );

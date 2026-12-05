@@ -17,6 +17,8 @@ import { LembreteExames } from "@/components/guia-ferramentas";
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Seu painel — Guia de Menopausa" },
       {
         name: "description",

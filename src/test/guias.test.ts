@@ -1,8 +1,34 @@
 // @ts-expect-error bun:test types are provided by the bun runtime
 import { describe, expect, test } from "bun:test";
-import { classificarGlicemia, classificarPressao, contagemSemana, examesPendentes, proximoExame, somaCalcio } from "../lib/guias";
+import { ALIMENTOS_CALCIO, GUIAS, META_CALCIO, RESPIRACAO, PERGUNTAS_TRATAMENTO, classificarGlicemia, classificarPressao, contagemSemana, examesPendentes, proximoExame, somaCalcio } from "../lib/guias";
+import { perguntasConsulta } from "../lib/resumo";
 
 describe("ferramentas do relatório", () => {
+  test("respiração de 4s/6s durante 5 minutos", () => {
+    expect(RESPIRACAO).toEqual({ inspirar: 4, soltar: 6, totalSegundos: 300 });
+  });
+  test("alimentos e meta de cálcio", () => {
+    expect(ALIMENTOS_CALCIO.map((a) => a.mg)).toEqual([240, 200, 170, 170, 350, 150, 75]);
+    expect(META_CALCIO).toEqual({ min: 1000, max: 1200 });
+  });
+  test("metas semanais de estresse", () => {
+    expect(GUIAS["estresse-bem-estar"]?.checklist.map((i) => i.metaSemana)).toEqual([7, 7, 7]);
+  });
+  test("hidratante vaginal 2–3x na semana", () => {
+    expect(GUIAS["intimidade-estrategias"]?.checklist.find((i) => i.id === "intimidade_hidratante")?.metaSemana).toBe(3);
+  });
+  test("cálcio em 4 dias e sol em 3 dias", () => {
+    expect(GUIAS["dieta-ossos"]?.checklist.map((i) => i.metaSemana)).toEqual([4, 3]);
+  });
+  test("pressão 2x e 150 min de caminhada", () => {
+    expect(GUIAS["risco-cardiovascular"]?.checklist.find((i) => i.id === "coracao_pressao")?.metaSemana).toBe(2);
+    expect((GUIAS["risco-cardiovascular"]?.checklist.find((i) => i.id === "coracao_caminhada")?.metaSemana ?? 0) * 30).toBe(150);
+  });
+  test("perguntas adicionadas entram na consulta mantendo no máximo 5", () => {
+    const p = perguntasConsulta("perimenopausa", ["calorao", "insonia", "humor"], PERGUNTAS_TRATAMENTO);
+    expect(p.slice(0, 2)).toEqual(["A terapia hormonal é indicada para mim?", "Há opção não hormonal no meu caso?"]);
+    expect(p.length).toBe(5);
+  });
   test("cálcio soma os alimentos tocados", () => {
     expect(somaCalcio({ leite: 2, sardinha: 1, amendoas: 1 })).toBe(240 * 2 + 350 + 75);
   });
@@ -22,8 +48,22 @@ describe("ferramentas do relatório", () => {
   });
   test("próximo exame conforme intervalo", () => {
     expect(proximoExame("pressao", "2025-03-10")).toBe("2026-03-10");
-    expect(proximoExame("papanicolau", "2024-01-31")).toBe("2027-01-31");
-    expect(proximoExame("mamografia", "2024-02-29")).toBe("2026-02-28");
+    expect(proximoExame("glicemia", "2025-03-10")).toBe("2026-03-10");
+    expect(proximoExame("colesterol", "2025-03-10")).toBe("2026-03-10");
+  });
+  test("papanicolau a cada 3 anos só após 2 normais e até 64", () => {
+    expect(proximoExame("papanicolau", "2024-01-31", 64, true)).toBe("2027-01-31");
+    expect(proximoExame("papanicolau", "2024-01-31", 65, true)).toBeNull();
+    expect(proximoExame("papanicolau", "2024-01-31", 50, false)).toBeNull();
+  });
+  test("mamografia a cada 2 anos dos 50 aos 69", () => {
+    expect(proximoExame("mamografia", "2024-02-29", 50)).toBe("2026-02-28");
+    expect(proximoExame("mamografia", "2024-02-29", 69)).toBe("2026-02-28");
+    expect(proximoExame("mamografia", "2024-02-29", 49)).toBeNull();
+    expect(proximoExame("mamografia", "2024-02-29", 70)).toBeNull();
+  });
+  test("densitometria não inventa periodicidade", () => {
+    expect(proximoExame("densitometria", "2024-02-29", 65)).toBeNull();
   });
   test("lembrete: vencidos e próximos 30 dias", () => {
     const r = examesPendentes(

@@ -16,23 +16,29 @@ export type Database = {
     Tables: {
       agenda_exames: {
         Row: {
+          dois_normais: boolean
           exame: string
           id: string
+          proxima_data: string | null
           ultima_data: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          dois_normais?: boolean
           exame: string
           id?: string
+          proxima_data?: string | null
           ultima_data: string
           updated_at?: string
           user_id?: string
         }
         Update: {
+          dois_normais?: boolean
           exame?: string
           id?: string
+          proxima_data?: string | null
           ultima_data?: string
           updated_at?: string
           user_id?: string
@@ -127,6 +133,7 @@ export type Database = {
           fase_menopausa: string | null
           id: string
           idade: number | null
+          menstruacao_quiz: string | null
           onboarding_completo: boolean
           perguntas_extras: string[]
           sintomas_predominantes: NonNullable<Json>
@@ -140,6 +147,7 @@ export type Database = {
           fase_menopausa?: string | null
           id: string
           idade?: number | null
+          menstruacao_quiz?: string | null
           onboarding_completo?: boolean
           perguntas_extras?: string[]
           sintomas_predominantes?: NonNullable<Json>
@@ -152,6 +160,7 @@ export type Database = {
           fase_menopausa?: string | null
           id?: string
           idade?: number | null
+          menstruacao_quiz?: string | null
           onboarding_completo?: boolean
           perguntas_extras?: string[]
           sintomas_predominantes?: NonNullable<Json>

@@ -22,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/app/relatorio")({
     search["atualizado"] ? { atualizado: true } : {},
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Seu relatório personalizado — Guia de Menopausa" },
       {
         name: "description",
@@ -141,13 +143,14 @@ function Relatorio() {
       {secoes.map((secao) => (
         <section key={secao.id} className="space-y-4">
           <h2 className="text-xl font-semibold">{secao.titulo}</h2>
-          {secao.blocos.map((bloco) => (
-            GUIAS[bloco.id] ? (
-              <BlocoGuia key={bloco.id} bloco={bloco} guia={GUIAS[bloco.id]!} perguntasExtras={perfil?.perguntas_extras ?? []} />
+          {secao.blocos.map((bloco) => {
+            const guia = GUIAS[bloco.id];
+            return guia ? (
+              <BlocoGuia key={bloco.id} bloco={bloco} guia={guia} perguntasExtras={perfil?.perguntas_extras ?? []} />
             ) : (
               <BlocoRelatorio key={bloco.id} bloco={bloco} />
-            )
-          ))}
+            );
+          })}
         </section>
       ))}
 

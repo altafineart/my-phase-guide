@@ -62,7 +62,7 @@ export function resumoConsultaHtml(perfil: PerfilResumo, registros: Registro[], 
   <h2>Diário — últimas 4 semanas</h2>
   ${diario}
   <h2>Perguntas para a consulta</h2>
-  <ol>${li([...perguntasConsulta(perfil.fase_menopausa, sintomas), ...extras.filter((e) => !perguntasConsulta(perfil.fase_menopausa, sintomas).includes(e))])}</ol>
+  <ol>${li(perguntasConsulta(perfil.fase_menopausa, sintomas, extras))}</ol>
   <p class="rodape">Registro pessoal. Não é diagnóstico.</p>
   </div>`;
 }

@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/_authenticated/app/diario")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Diário de sintomas — Guia de Menopausa" },
       {
         name: "description",

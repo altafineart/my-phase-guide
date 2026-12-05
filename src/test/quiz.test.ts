@@ -6,6 +6,8 @@ describe("quiz da landing", () => {
   test("fase sugerida", () => {
     expect(faseDoQuiz(45, "irregular")).toBe("perimenopausa");
     expect(faseDoQuiz(52, "parou")).toBe("menopausa");
+    expect(faseDoQuiz(65, "parou")).toBe("menopausa");
+    expect(faseDoQuiz(39, "irregular")).toBeNull();
   });
   test("no máximo 3 sintomas", () => {
     expect(alternarSintoma(["calorao", "insonia", "humor"], "ganho_peso")).toEqual(["calorao", "insonia", "humor"]);

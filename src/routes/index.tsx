@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check, HeartHandshake, LineChart, Sparkles, Lock, ShieldCheck, CreditCard, Smartphone, NotebookPen } from "lucide-react";
 import heroImg from "@/assets/hero-menopausa.jpg";
 import { SINTOMAS, type Fase, type SintomaId } from "@/lib/menopausa";
@@ -60,6 +60,8 @@ function trackViewPreview() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Guia de Menopausa — seu relatório personalizado" },
       {
         name: "description",
@@ -78,6 +80,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
+  const busca = useCheckoutSearch();
   return (
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
@@ -110,12 +113,12 @@ function Landing() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-13 rounded-2xl px-7 text-base">
-                <a href={checkoutUrl("hero")} onClick={(e) => irParaCheckout(e, "hero")}>
+                <a href={checkoutUrl("hero", busca)} onClick={(e) => irParaCheckout(e, "hero")}>
                   Quero meu relatório — {PRECO} <ArrowRight className="size-4" />
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-13 rounded-2xl px-7 text-base">
-                <a href="#teaser" onClick={trackViewPreview}>Ver uma prévia grátis</a>
+                <a href="#teaser" onClick={trackViewPreview}>Fazer quiz grátis</a>
               </Button>
             </div>
           </div>
@@ -212,7 +215,7 @@ function Landing() {
           </ul>
 
           <Button asChild size="lg" className="mt-9 h-13 rounded-2xl px-8 text-base">
-            <a href={checkoutUrl("pricing")} onClick={(e) => irParaCheckout(e, "pricing")}>
+            <a href={checkoutUrl("pricing", busca)} onClick={(e) => irParaCheckout(e, "pricing")}>
               Comprar acesso vitalício <ArrowRight className="size-4" />
             </a>
           </Button>
@@ -246,18 +249,19 @@ const MENSTRUACAO: { valor: Menstruacao; rotulo: string }[] = [
 
 function Opcao({ ativo, onClick, children, disabled }: { ativo: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <button
+    <Button
+      variant="outline"
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-pressed={ativo}
       className={cn(
-        "rounded-full border px-4 py-2 text-sm transition-colors disabled:opacity-40",
+        "h-auto whitespace-normal rounded-full border px-4 py-2 text-sm transition-colors disabled:opacity-40",
         ativo ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted",
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -267,7 +271,7 @@ function Quiz() {
   const [sintomas, setSintomas] = useState<SintomaId[]>([]);
   const [pronto, setPronto] = useState(false);
   const idadeNum = Number(idade);
-  const idadeOk = Number.isInteger(idadeNum) && idadeNum >= 30 && idadeNum <= 90;
+  const idadeOk = Number.isInteger(idadeNum) && idadeNum >= 25 && idadeNum <= 90;
   const completo = idadeOk && menstruacao && sintomas.length > 0;
 
   const terminar = () => {
@@ -286,7 +290,7 @@ function Quiz() {
           <div>
             <label htmlFor="quiz-idade" className="text-sm font-medium">1. Quantos anos você tem?</label>
             <input
-              id="quiz-idade" type="number" inputMode="numeric" min={30} max={90} value={idade}
+              id="quiz-idade" type="number" inputMode="numeric" min={25} max={90} value={idade}
               onChange={(e) => { setIdade(e.target.value); setPronto(false); }}
               placeholder="ex.: 48"
               className="mt-3 block w-32 rounded-2xl border border-input bg-background px-4 py-2 text-base"
@@ -329,18 +333,26 @@ function Quiz() {
   );
 }
 
-function ResultadoQuiz({ fase, sintomas, idade }: { fase: Fase; sintomas: SintomaId[]; idade: number }) {
+function useCheckoutSearch() {
+  const [busca, setBusca] = useState("");
+  useEffect(() => setBusca(window.location.search), []);
+  return busca;
+}
+
+function ResultadoQuiz({ fase, sintomas, idade }: { fase: Fase | null; sintomas: SintomaId[]; idade: number }) {
+  const busca = useCheckoutSearch();
   const secoes = montarRelatorio({ fase_menopausa: fase, sintomas_predominantes: sintomas, idade });
   const blocosSintoma = sintomas
     .map((s) => BLOCOS.find((b) => b.tags.includes(`sintoma_${s}`)))
     .filter((b): b is Bloco => !!b);
-  const paragrafo = blocosSintoma[0]?.porFase?.[fase] ?? blocosSintoma[0]?.paragrafos[0] ?? "";
+  const paragrafo = blocosSintoma.map((b) => (fase ? b.porFase?.[fase] : null) ?? b.paragrafos[0] ?? "").join(" ");
 
   return (
     <div className="space-y-4 rounded-2xl bg-muted/60 p-5">
       <div>
         <p className="text-sm text-muted-foreground">Sua fase sugerida</p>
-        <h3 className="text-2xl font-semibold">{rotuloFase(fase)}</h3>
+        <h3 className="text-2xl font-semibold">{fase ? rotuloFase(fase) : "Ainda não dá para sugerir uma fase"}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Sugestão educativa, não é diagnóstico. A data da última menstruação ajuda a confirmar a fase; você pode trocar no seu guia.</p>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{paragrafo}</p>
       </div>
 
@@ -364,7 +376,7 @@ function ResultadoQuiz({ fase, sintomas, idade }: { fase: Fase; sintomas: Sintom
           </span>
           <p className="text-sm font-medium">Seu relatório completo está pronto</p>
           <Button asChild size="lg" className="h-auto min-h-12 w-full whitespace-normal rounded-2xl py-3 sm:w-auto">
-            <a href={checkoutUrl("teaser")} onClick={(e) => irParaCheckout(e, "teaser")}>
+            <a href={checkoutUrl("teaser", busca)} onClick={(e) => irParaCheckout(e, "teaser")}>
               Desbloquear meu relatório — {PRECO}
             </a>
           </Button>
@@ -407,6 +419,7 @@ function registrosExemplo(): Registro[] {
 }
 
 function Demo() {
+  const busca = useCheckoutSearch();
   const trechos = (["calorao", "insonia"] as const)
     .map((id) => BLOCOS.find((b) => b.id === `sintoma-${id.replace("_", "-")}`))
     .filter((b): b is Bloco => !!b);
@@ -470,7 +483,7 @@ function Demo() {
 
       <div className="mt-8 text-center">
         <Button asChild size="lg" className="h-13 w-full rounded-2xl px-8 text-base sm:w-auto">
-          <a href={checkoutUrl("demo")} onClick={(e) => irParaCheckout(e, "demo")}>
+          <a href={checkoutUrl("demo", busca)} onClick={(e) => irParaCheckout(e, "demo")}>
             Quero meu guia — {PRECO} <ArrowRight className="size-4" />
           </a>
         </Button>

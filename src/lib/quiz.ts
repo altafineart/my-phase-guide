@@ -1,4 +1,4 @@
-import type { Fase, SintomaId } from "./menopausa";
+import { SINTOMAS, type Fase, type SintomaId } from "./menopausa";
 
 export type Menstruacao = "regular" | "irregular" | "parou";
 export type RespostasQuiz = { idade: number; menstruacao: Menstruacao; sintomas: SintomaId[] };
@@ -7,8 +7,9 @@ export const CHAVE_QUIZ = "guia_quiz_v1";
 export const MAX_SINTOMAS_QUIZ = 3;
 
 /** Fase sugerida pelo quiz da landing. */
-export function faseDoQuiz(idade: number, menstruacao: Menstruacao): Fase {
-  if (menstruacao === "parou") return idade >= 58 ? "pos_menopausa" : "menopausa";
+export function faseDoQuiz(idade: number, menstruacao: Menstruacao): Fase | null {
+  if (idade < 40) return null;
+  if (menstruacao === "parou") return "menopausa";
   return "perimenopausa";
 }
 
@@ -24,8 +25,14 @@ export function salvarQuiz(r: RespostasQuiz) {
 
 export function lerQuiz(): RespostasQuiz | null {
   try {
-    const v = JSON.parse(localStorage.getItem(CHAVE_QUIZ) ?? "null");
-    if (v && typeof v.idade === "number" && ["regular", "irregular", "parou"].includes(v.menstruacao) && Array.isArray(v.sintomas)) return v;
+    const v: unknown = JSON.parse(localStorage.getItem(CHAVE_QUIZ) ?? "null");
+    if (!v || typeof v !== "object") return null;
+    const r = v as Record<string, unknown>;
+    const idade = r["idade"], menstruacao = r["menstruacao"], sintomas = r["sintomas"];
+    if (typeof idade !== "number" || !Number.isInteger(idade) || idade < 25 || idade > 90 || !Array.isArray(sintomas)) return null;
+    if (menstruacao !== "regular" && menstruacao !== "irregular" && menstruacao !== "parou") return null;
+    const validos = SINTOMAS.filter((s) => sintomas.includes(s.valor)).map((s) => s.valor).slice(0, MAX_SINTOMAS_QUIZ);
+    return { idade, menstruacao, sintomas: validos };
   } catch { /* ignora */ }
   return null;
 }

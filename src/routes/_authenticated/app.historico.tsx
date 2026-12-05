@@ -30,6 +30,8 @@ import { HistoricoChecklist } from "@/components/guia-ferramentas";
 export const Route = createFileRoute("/_authenticated/app/historico")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Histórico completo e tendências — Guia de Menopausa" },
       {
         name: "description",

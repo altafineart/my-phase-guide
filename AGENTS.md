@@ -11,3 +11,6 @@
 - Fase suggestion rules live in src/lib/sugestao-fase.ts with tests in src/test (run with bun test); keep UI using that helper so rules stay in one place.
 - Editing onboarding answers reuses /comecar?editar=1 and only upserts profiles; diary data is never touched. 'atualizado em' reads profiles.updated_at.
 - Report summary, weekly actions, medical alerts and consultation questions live in src/lib/resumo.ts (tested); generic intro blocks are listed in GENERICOS in relatorio.ts and rendered last.
+- Action-guide definitions and health reference rules live in src/lib/guias.ts; account-owned checklist, measurements and exam dates persist through RLS so History and dashboard share the same data.
+- Landing quiz uses validated, versioned localStorage in src/lib/quiz.ts and only prefills first-time onboarding; never fabricate a last-period date or infer time since menopause from age.
+- Checkout links use montarCheckout to preserve inbound utm_* and fbclid while adding split=1, so campaign attribution survives payment.

@@ -2,6 +2,7 @@ import { BLOCOS, SECOES, type Bloco, type SecaoId } from "./conteudo";
 import { escapeHtml } from "./exportar";
 import { montarResumo } from "./resumo";
 import { rotuloFase, type Fase } from "./menopausa";
+import { GUIAS, TRATAMENTOS } from "./guias";
 
 export type PerfilRelatorio = {
   idade?: number | null;
@@ -97,6 +98,18 @@ export function relatorioParaHtml(
     for (const bloco of secao.blocos) {
       const img = bloco.imagem ? `<img src="${bloco.imagem}" alt="">` : "";
       const paras = bloco.paragrafos.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+      const guia = GUIAS[bloco.id];
+      if (guia) {
+        const tabela = guia.ferramenta === "tabela"
+          ? `<table><thead><tr><th>Opção</th><th>O que se sabe</th><th>Como usar</th></tr></thead><tbody>${TRATAMENTOS.map((t) => `<tr><td>${escapeHtml(t.opcao)}</td><td>${escapeHtml(t.sabe)}</td><td>${escapeHtml(t.usar)}</td></tr>`).join("")}</tbody></table>`
+          : "";
+        const tarefas = guia.checklist.length > 0
+          ? `<h4>Faça esta semana</h4>${li(guia.checklist.map((i) => `${i.texto} — ${i.metaSemana} dia(s) na semana`))}`
+          : "";
+        const completo = guia.ferramenta === "tabela" ? "" : paras + (bloco.lista ? li(bloco.lista) : "");
+        partes.push(`<div class="bloco"><h3>${escapeHtml(bloco.titulo)}</h3>${img}<h4>Por que importa</h4><p>${escapeHtml(guia.porQue)}</p>${tarefas}${tabela}${guia.aviso ? `<p>${escapeHtml(guia.aviso)}</p>` : ""}<h4>Quando procurar médico</h4>${li(guia.medico)}${completo}</div>`);
+        continue;
+      }
       const lista = bloco.lista
         ? `<ul>${bloco.lista.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`
         : "";

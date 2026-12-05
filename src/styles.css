@@ -193,3 +193,7 @@
     letter-spacing: -0.015em;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .respiracao-ritmo { transform: none !important; transition: none !important; }
+}

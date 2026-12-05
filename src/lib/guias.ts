@@ -113,6 +113,8 @@ export const PERGUNTAS_TRATAMENTO = [
   "Há opção não hormonal no meu caso?",
 ];
 
+export const RESPIRACAO = { inspirar: 4, soltar: 6, totalSegundos: 300 };
+
 /* ---------------- Cálcio ---------------- */
 
 export const ALIMENTOS_CALCIO = [
@@ -159,13 +161,16 @@ export const EXAMES = [
   { id: "colesterol", nome: "Colesterol", meses: 12, regra: "1x por ano ou conforme médico" },
   { id: "papanicolau", nome: "Papanicolau", meses: 36, regra: "A cada 3 anos após 2 normais (até 64 anos)" },
   { id: "mamografia", nome: "Mamografia", meses: 24, regra: "A cada 2 anos dos 50 aos 69 (SUS); converse sobre começar antes" },
-  { id: "densitometria", nome: "Densitometria", meses: 24, regra: "A partir dos 65, ou antes com fator de risco" },
+  { id: "densitometria", nome: "Densitometria", meses: null, regra: "A partir dos 65, ou antes com fator de risco; próxima data conforme médico" },
 ] as const;
 
-export function proximoExame(exameId: string, ultima: string): string | null {
+export function proximoExame(exameId: string, ultima: string, idade?: number | null, doisNormais = false): string | null {
   const ex = EXAMES.find((e) => e.id === exameId);
-  if (!ex || !/^\d{4}-\d{2}-\d{2}$/.test(ultima)) return null;
+  if (!ex || ex.meses === null || !/^\d{4}-\d{2}-\d{2}$/.test(ultima)) return null;
+  if (exameId === "papanicolau" && (!doisNormais || !idade || idade > 64)) return null;
+  if (exameId === "mamografia" && (!idade || idade < 50 || idade > 69)) return null;
   const [y, m, d] = ultima.split("-").map(Number) as [number, number, number];
+  if (m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return null;
   const alvo = new Date(Date.UTC(y, m - 1 + ex.meses, 1));
   const ultimoDia = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();
   alvo.setUTCDate(Math.min(d, ultimoDia));
@@ -174,15 +179,16 @@ export function proximoExame(exameId: string, ultima: string): string | null {
 
 /** Exames vencidos ou que vencem em até `dias` dias. */
 export function examesPendentes(
-  agenda: { exame: string; ultima_data: string }[],
+  agenda: { exame: string; ultima_data: string; dois_normais?: boolean; proxima_data?: string | null }[],
   hojeIso: string,
   dias = 30,
+  idade?: number | null,
 ): { exame: string; nome: string; proxima: string; vencido: boolean }[] {
   const limite = new Date(`${hojeIso}T00:00:00Z`);
   limite.setUTCDate(limite.getUTCDate() + dias);
   const lim = limite.toISOString().slice(0, 10);
   return agenda.flatMap((a) => {
-    const proxima = proximoExame(a.exame, a.ultima_data);
+    const proxima = a.proxima_data ?? proximoExame(a.exame, a.ultima_data, idade, a.dois_normais);
     const ex = EXAMES.find((e) => e.id === a.exame);
     if (!proxima || !ex || proxima > lim) return [];
     return [{ exame: a.exame, nome: ex.nome, proxima, vencido: proxima < hojeIso }];

@@ -347,7 +347,7 @@ export const BLOCOS: Bloco[] = [
     tags: [],
     sempre: true,
     paragrafos: [
-      "Existem opções que vão de remédios naturais a tratamentos médicos. A fitoterapia é uma das alternativas mais usadas: trevo vermelho, cimicífuga e dong quai contêm fitoestrógenos que podem reduzir ondas de calor — sempre com orientação profissional.",
+      "Existem opções com e sem hormônio. A evidência para cimicífuga e trevo vermelho é fraca; há relatos de problemas no fígado com cimicífuga. Fitoterápicos só devem ser usados com orientação profissional.",
       "Quando os sintomas são intensos e afetam muito a qualidade de vida, a terapia de reposição hormonal (TRH) pode ser considerada — sempre prescrita por médica após avaliação individual de riscos e benefícios.",
     ],
     lista: [
@@ -355,7 +355,7 @@ export const BLOCOS: Bloco[] = [
       "Infusões relaxantes como valeriana (com orientação profissional) e camomila para o sono.",
       "Hidratantes vaginais para aliviar o ressecamento.",
       "Suplementos de cálcio e vitamina D para fortalecer os ossos, com orientação profissional.",
-      "Acupuntura e reflexologia, úteis para algumas mulheres.",
+      "Acupuntura é opcional e tem evidência limitada.",
     ],
   },
 

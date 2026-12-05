@@ -1,4 +1,4 @@
-import { faseDoQuiz, lerQuiz } from "@/lib/quiz";
+import { faseDoQuiz, lerQuiz, type Menstruacao } from "@/lib/quiz";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/comecar")({
     search["editar"] ? { editar: true } : {},
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Vamos começar — Guia de Menopausa" },
       {
         name: "description",
@@ -42,6 +44,7 @@ function Comecar() {
   const [ultima, setUltima] = useState("");
   const [sintomas, setSintomas] = useState<SintomaId[]>([]);
   const [faseEscolhida, setFaseEscolhida] = useState(false);
+  const [menstruacaoQuiz, setMenstruacaoQuiz] = useState<Menstruacao | null>(null);
   const { editar } = Route.useSearch();
   const { data: perfil } = usePerfil();
   const preenchido = useRef(false);
@@ -54,7 +57,7 @@ function Comecar() {
     preenchido.current = true;
     setIdade(String(q.idade));
     setFase(faseDoQuiz(q.idade, q.menstruacao));
-    setFaseEscolhida(true);
+    setMenstruacaoQuiz(q.menstruacao);
     setSintomas(q.sintomas);
   }, [editar]);
 
@@ -72,8 +75,8 @@ function Comecar() {
   }, [editar, perfil]);
 
   const sugestao = useMemo(
-    () => sugerirFase(idade ? Number(idade) : null, ultima || null),
-    [idade, ultima],
+    () => ultima ? sugerirFase(idade ? Number(idade) : null, ultima) : menstruacaoQuiz ? faseDoQuiz(Number(idade), menstruacaoQuiz) : null,
+    [idade, ultima, menstruacaoQuiz],
   );
 
   const irParaFase = () => {
@@ -92,6 +95,7 @@ function Comecar() {
         fase_menopausa: fase,
         ultima_menstruacao: ultima || null,
         sintomas_predominantes: sintomas,
+        ...(menstruacaoQuiz ? { menstruacao_quiz: menstruacaoQuiz } : {}),
         onboarding_completo: true,
       });
       if (error) throw error;

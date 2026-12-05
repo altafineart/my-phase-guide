@@ -90,8 +90,8 @@ export function acoesDaSemana(sintomas: SintomaId[]): string[] {
 }
 
 /** 3 a 5 perguntas para levar à consulta, conforme fase e sintomas. */
-export function perguntasConsulta(fase: string | null | undefined, sintomas: SintomaId[]): string[] {
-  const perguntas: string[] = [];
+export function perguntasConsulta(fase: string | null | undefined, sintomas: SintomaId[], adicionadas: string[] = []): string[] {
+  const perguntas: string[] = [...new Set(adicionadas)];
   if (fase && fase in PERGUNTAS_FASE) perguntas.push(PERGUNTAS_FASE[fase as Fase]);
   for (const s of sintomas) perguntas.push(PERGUNTAS_SINTOMA[s]);
   const extras = [
@@ -100,7 +100,7 @@ export function perguntasConsulta(fase: string | null | undefined, sintomas: Sin
     "Há algo no meu histórico familiar que muda o meu acompanhamento?",
   ];
   for (const e of extras) if (perguntas.length < 3) perguntas.push(e);
-  return perguntas.slice(0, 5);
+  return [...new Set(perguntas)].slice(0, 5);
 }
 
 export function montarResumo(perfil: PerfilResumo, hoje: Date = new Date()): Resumo {
